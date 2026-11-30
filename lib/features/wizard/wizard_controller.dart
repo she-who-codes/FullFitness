@@ -53,6 +53,9 @@ class WizardController extends Notifier<WizardState> {
 
   void updateHealth(HealthSafety Function(HealthSafety current) change) =>
       update((a) => a.copyWith(health: change(a.health)));
+
+  void updateSchedule(PlanSchedule Function(PlanSchedule current) change) =>
+      update((a) => a.copyWith(schedule: change(a.schedule)));
 }
 
 final wizardProvider =

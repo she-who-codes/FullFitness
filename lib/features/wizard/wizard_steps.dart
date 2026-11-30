@@ -10,6 +10,8 @@ import 'steps/health_more_page.dart';
 import 'steps/health_screening_page.dart';
 import 'steps/kitchen_comfort_step.dart';
 import 'steps/placeholder_step.dart';
+import 'steps/plan_length_page.dart';
+import 'steps/weekly_schedule_page.dart';
 import 'wizard_answers.dart';
 
 typedef ContinueRule = bool Function(WizardAnswers answers, DateTime today);
@@ -63,7 +65,12 @@ final wizardPages = <WizardPageDef>[
   WizardPageDef(step: 2, builder: (_) => const HealthBodyPage()),
   WizardPageDef(step: 2, builder: (_) => const HealthMorePage()),
   WizardPageDef(step: 3, builder: (_) => const GoalsStep()),
-  _placeholder(4, 'Plan & schedule'),
+  WizardPageDef(step: 4, builder: (_) => const PlanLengthPage()),
+  WizardPageDef(
+    step: 4,
+    builder: (_) => const WeeklySchedulePage(),
+    canContinue: (answers, _) => answers.schedule.daysMatchCount,
+  ),
   _placeholder(5, 'Equipment'),
   _placeholder(6, 'Workout preferences'),
   WizardPageDef(step: 7, builder: (_) => const KitchenComfortStep()),

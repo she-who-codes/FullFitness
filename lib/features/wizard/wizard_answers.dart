@@ -3,9 +3,11 @@ import 'package:flutter/foundation.dart';
 import '../meals/comfort_level.dart';
 import 'models/about_you.dart';
 import 'models/health_safety.dart';
+import 'models/plan_schedule.dart';
 
 export 'models/about_you.dart';
 export 'models/health_safety.dart';
+export 'models/plan_schedule.dart';
 
 enum SetupPath { full, quick }
 
@@ -32,6 +34,7 @@ class WizardAnswers {
     this.aboutYou = const AboutYou(),
     this.health = const HealthSafety(),
     this.mainGoal,
+    this.schedule = const PlanSchedule(),
     this.comfortExampleIds = const {},
   });
 
@@ -46,6 +49,13 @@ class WizardAnswers {
   /// Step 3.1.
   final MainGoal? mainGoal;
 
+  /// Step 4.
+  final PlanSchedule schedule;
+
+  /// The chosen plan length, or the one recommended for the main goal.
+  PlanLength get planLength =>
+      schedule.length ?? PlanLength.recommendedFor(mainGoal);
+
   /// Step 7.7: ids of [comfortExamples] the person would happily make.
   final Set<String> comfortExampleIds;
 
@@ -58,6 +68,7 @@ class WizardAnswers {
     AboutYou? aboutYou,
     HealthSafety? health,
     MainGoal? mainGoal,
+    PlanSchedule? schedule,
     Set<String>? comfortExampleIds,
   }) {
     return WizardAnswers(
@@ -65,6 +76,7 @@ class WizardAnswers {
       aboutYou: aboutYou ?? this.aboutYou,
       health: health ?? this.health,
       mainGoal: mainGoal ?? this.mainGoal,
+      schedule: schedule ?? this.schedule,
       comfortExampleIds: comfortExampleIds ?? this.comfortExampleIds,
     );
   }

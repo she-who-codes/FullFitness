@@ -71,7 +71,7 @@ lib/
       wizard_controller.dart
       models/               AboutYou, HealthSafety answer models
       wizard_steps.dart     page order; a step can span several pages
-                            built: About you (1), Health & safety (2), Goals (3), Kitchen comfort (7)
+                            built: About you (1), Health & safety (2), Goals (3), Plan & schedule (4), Kitchen comfort (7)
       screens/              Welcome, wizard shell (progress, Back/Continue gating)
       steps/                one widget per page
       widgets/              ChoiceCard, StepHeader, Question, NoticeCard, chips, NumberField
