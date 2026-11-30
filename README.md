@@ -19,16 +19,28 @@ A fitness and simple-meal plan app. A short setup wizard turns a person's stats,
 2. Add the platform folders. This keeps everything already in `lib/` and `test/`:
 
    ```sh
-   flutter create --platforms=android,ios,web --org com.shewhocodes .
+   flutter create --platforms=android,ios,web --org com.shewhocodes --project-name fullfitness .
    ```
 
+   `--project-name` is needed because the folder name has capitals, which Dart package names don't allow. Don't forget the `.` at the end.
+
 3. Get packages: `flutter pub get` (optionally `flutter pub upgrade --major-versions` to move to the newest releases).
-4. Connect Firebase:
+4. Connect Firebase. FlutterFire needs the Firebase CLI, signed in:
 
    ```sh
+   npm install -g firebase-tools    # or the standalone installer from firebase.google.com/docs/cli
+   firebase login
    dart pub global activate flutterfire_cli
    flutterfire configure            # pick or create the FullFitness project; overwrites lib/firebase_options.dart
    ```
+
+   On Windows, if `flutterfire` is "not recognized", add Dart's global tools folder to your PATH (PowerShell):
+
+   ```powershell
+   [Environment]::SetEnvironmentVariable("Path", [Environment]::GetEnvironmentVariable("Path","User") + ";$env:LOCALAPPDATA\Pub\Cache\bin", "User")
+   ```
+
+   then open a new terminal. Or run it without PATH changes: `dart pub global run flutterfire_cli:flutterfire configure`.
 
    In the Firebase console, turn on Authentication (Email/Password, Google) and Cloud Firestore, then deploy the rules: `firebase deploy --only firestore:rules`.
    Until this step is done the app runs offline and logs "Firebase not configured yet".
