@@ -1,28 +1,75 @@
 import 'package:flutter/widgets.dart';
 
+import '../safety/safety_profile.dart';
+import 'steps/about_you_basics_page.dart';
+import 'steps/about_you_body_page.dart';
+import 'steps/about_you_days_page.dart';
 import 'steps/goals_step.dart';
+import 'steps/health_body_page.dart';
+import 'steps/health_more_page.dart';
+import 'steps/health_screening_page.dart';
 import 'steps/kitchen_comfort_step.dart';
 import 'steps/placeholder_step.dart';
+import 'wizard_answers.dart';
 
-class WizardStepDef {
-  const WizardStepDef(this.section, this.builder);
+typedef ContinueRule = bool Function(WizardAnswers answers, DateTime today);
 
-  final String section;
+/// One screen of the wizard. A step can span several pages, so no screen
+/// holds more than a handful of questions.
+class WizardPageDef {
+  const WizardPageDef({
+    required this.step,
+    required this.builder,
+    this.canContinue,
+  });
+
+  /// Design doc step number, 1–12.
+  final int step;
   final WidgetBuilder builder;
+
+  /// When set, Continue stays disabled until this returns true.
+  final ContinueRule? canContinue;
 }
 
-/// The 12 wizard steps, in order (design doc, Overview).
-final wizardSteps = <WizardStepDef>[
-  WizardStepDef('About you', (_) => const PlaceholderStep(section: 'About you', docStep: 1)),
-  WizardStepDef('Health & safety', (_) => const PlaceholderStep(section: 'Health & safety', docStep: 2)),
-  WizardStepDef('Goals', (_) => const GoalsStep()),
-  WizardStepDef('Plan & schedule', (_) => const PlaceholderStep(section: 'Plan & schedule', docStep: 4)),
-  WizardStepDef('Equipment', (_) => const PlaceholderStep(section: 'Equipment', docStep: 5)),
-  WizardStepDef('Workout preferences', (_) => const PlaceholderStep(section: 'Workout preferences', docStep: 6)),
-  WizardStepDef('Food · your kitchen', (_) => const KitchenComfortStep()),
-  WizardStepDef('Fasting & meal times', (_) => const PlaceholderStep(section: 'Fasting & meal times', docStep: 8)),
-  WizardStepDef('Diet rules', (_) => const PlaceholderStep(section: 'Diet rules', docStep: 9)),
-  WizardStepDef('Rewards', (_) => const PlaceholderStep(section: 'Rewards', docStep: 10)),
-  WizardStepDef('Motivation & check-ins', (_) => const PlaceholderStep(section: 'Motivation & check-ins', docStep: 11)),
-  WizardStepDef('Review', (_) => const PlaceholderStep(section: 'Review', docStep: 12)),
+const totalSteps = 12;
+
+WizardPageDef _placeholder(int step, String section) => WizardPageDef(
+      step: step,
+      builder: (_) => PlaceholderStep(section: section, docStep: step),
+    );
+
+/// Every page, in order (design doc, Overview).
+final wizardPages = <WizardPageDef>[
+  WizardPageDef(
+    step: 1,
+    builder: (_) => const AboutYouBasicsPage(),
+    canContinue: (answers, today) {
+      final age = answers.aboutYou.ageOn(today);
+      return age != null && age >= SafetyProfile.minimumAge;
+    },
+  ),
+  WizardPageDef(
+    step: 1,
+    builder: (_) => const AboutYouBodyPage(),
+    canContinue: (answers, _) =>
+        answers.aboutYou.heightCm != null && answers.aboutYou.weightKg != null,
+  ),
+  WizardPageDef(step: 1, builder: (_) => const AboutYouDaysPage()),
+  WizardPageDef(
+    step: 2,
+    builder: (_) => const HealthScreeningPage(),
+    canContinue: (answers, _) => answers.health.acknowledgedDisclaimer,
+  ),
+  WizardPageDef(step: 2, builder: (_) => const HealthBodyPage()),
+  WizardPageDef(step: 2, builder: (_) => const HealthMorePage()),
+  WizardPageDef(step: 3, builder: (_) => const GoalsStep()),
+  _placeholder(4, 'Plan & schedule'),
+  _placeholder(5, 'Equipment'),
+  _placeholder(6, 'Workout preferences'),
+  WizardPageDef(step: 7, builder: (_) => const KitchenComfortStep()),
+  _placeholder(8, 'Fasting & meal times'),
+  _placeholder(9, 'Diet rules'),
+  _placeholder(10, 'Rewards'),
+  _placeholder(11, 'Motivation & check-ins'),
+  _placeholder(12, 'Review'),
 ];

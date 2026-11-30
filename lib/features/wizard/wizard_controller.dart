@@ -4,19 +4,26 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'wizard_answers.dart';
 import 'wizard_steps.dart';
 
+/// Today's date. Overridden in tests.
+final clockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
+
 @immutable
 class WizardState {
-  const WizardState({this.stepIndex = 0, this.answers = const WizardAnswers()});
+  const WizardState({this.pageIndex = 0, this.answers = const WizardAnswers()});
 
-  final int stepIndex;
+  final int pageIndex;
   final WizardAnswers answers;
 
-  bool get isFirst => stepIndex == 0;
-  bool get isLast => stepIndex == wizardSteps.length - 1;
-  double get progress => (stepIndex + 1) / wizardSteps.length;
+  WizardPageDef get page => wizardPages[pageIndex];
+  bool get isFirst => pageIndex == 0;
+  bool get isLast => pageIndex == wizardPages.length - 1;
+  double get progress => (pageIndex + 1) / wizardPages.length;
 
-  WizardState copyWith({int? stepIndex, WizardAnswers? answers}) => WizardState(
-        stepIndex: stepIndex ?? this.stepIndex,
+  bool canContinue(DateTime today) =>
+      page.canContinue?.call(answers, today) ?? true;
+
+  WizardState copyWith({int? pageIndex, WizardAnswers? answers}) => WizardState(
+        pageIndex: pageIndex ?? this.pageIndex,
         answers: answers ?? this.answers,
       );
 }
@@ -30,16 +37,22 @@ class WizardController extends Notifier<WizardState> {
   }
 
   void next() {
-    if (!state.isLast) state = state.copyWith(stepIndex: state.stepIndex + 1);
+    if (!state.isLast) state = state.copyWith(pageIndex: state.pageIndex + 1);
   }
 
   void back() {
-    if (!state.isFirst) state = state.copyWith(stepIndex: state.stepIndex - 1);
+    if (!state.isFirst) state = state.copyWith(pageIndex: state.pageIndex - 1);
   }
 
   void update(WizardAnswers Function(WizardAnswers current) change) {
     state = state.copyWith(answers: change(state.answers));
   }
+
+  void updateAboutYou(AboutYou Function(AboutYou current) change) =>
+      update((a) => a.copyWith(aboutYou: change(a.aboutYou)));
+
+  void updateHealth(HealthSafety Function(HealthSafety current) change) =>
+      update((a) => a.copyWith(health: change(a.health)));
 }
 
 final wizardProvider =

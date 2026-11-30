@@ -1,6 +1,11 @@
 import 'package:flutter/foundation.dart';
 
 import '../meals/comfort_level.dart';
+import 'models/about_you.dart';
+import 'models/health_safety.dart';
+
+export 'models/about_you.dart';
+export 'models/health_safety.dart';
 
 enum SetupPath { full, quick }
 
@@ -24,11 +29,21 @@ enum MainGoal {
 class WizardAnswers {
   const WizardAnswers({
     this.path = SetupPath.full,
+    this.aboutYou = const AboutYou(),
+    this.health = const HealthSafety(),
     this.mainGoal,
     this.comfortExampleIds = const {},
   });
 
   final SetupPath path;
+
+  /// Step 1.
+  final AboutYou aboutYou;
+
+  /// Step 2.
+  final HealthSafety health;
+
+  /// Step 3.1.
   final MainGoal? mainGoal;
 
   /// Step 7.7: ids of [comfortExamples] the person would happily make.
@@ -40,11 +55,15 @@ class WizardAnswers {
 
   WizardAnswers copyWith({
     SetupPath? path,
+    AboutYou? aboutYou,
+    HealthSafety? health,
     MainGoal? mainGoal,
     Set<String>? comfortExampleIds,
   }) {
     return WizardAnswers(
       path: path ?? this.path,
+      aboutYou: aboutYou ?? this.aboutYou,
+      health: health ?? this.health,
       mainGoal: mainGoal ?? this.mainGoal,
       comfortExampleIds: comfortExampleIds ?? this.comfortExampleIds,
     );

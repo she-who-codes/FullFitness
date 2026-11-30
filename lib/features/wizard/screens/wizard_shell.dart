@@ -5,7 +5,8 @@ import 'package:go_router/go_router.dart';
 import '../wizard_controller.dart';
 import '../wizard_steps.dart';
 
-/// App bar, progress bar and Back / Continue around the current step.
+/// App bar, progress bar and Back / Continue around the current page.
+/// Continue stays disabled until the page's required answers are in.
 class WizardShell extends ConsumerWidget {
   const WizardShell({super.key});
 
@@ -13,7 +14,8 @@ class WizardShell extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(wizardProvider);
     final controller = ref.read(wizardProvider.notifier);
-    final step = wizardSteps[state.stepIndex];
+    final page = state.page;
+    final canContinue = state.canContinue(ref.watch(clockProvider)());
 
     void back() {
       if (state.isFirst) {
@@ -39,7 +41,7 @@ class WizardShell extends ConsumerWidget {
           onPressed: back,
         ),
         centerTitle: true,
-        title: Text('Step ${state.stepIndex + 1} of ${wizardSteps.length}'),
+        title: Text('Step ${page.step} of $totalSteps'),
         actions: [
           TextButton(
             onPressed: () => context.go('/welcome'),
@@ -71,8 +73,8 @@ class WizardShell extends ConsumerWidget {
                   child: SingleChildScrollView(
                     padding: const EdgeInsets.fromLTRB(24, 20, 24, 24),
                     child: KeyedSubtree(
-                      key: ValueKey(state.stepIndex),
-                      child: step.builder(context),
+                      key: ValueKey(state.pageIndex),
+                      child: page.builder(context),
                     ),
                   ),
                 ),
@@ -87,7 +89,7 @@ class WizardShell extends ConsumerWidget {
                       Expanded(
                         flex: 2,
                         child: FilledButton(
-                          onPressed: forward,
+                          onPressed: canContinue ? forward : null,
                           child: Text(state.isLast ? 'Generate my plan' : 'Continue'),
                         ),
                       ),
