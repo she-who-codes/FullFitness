@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "161357299654",
+    "project_id": "fullfitness-shewhocodes",
+    "storage_bucket": "fullfitness-shewhocodes.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:161357299654:android:fff5ab68261887b88c7cc7",
+        "android_client_info": {
+          "package_name": "com.shewhocodes.fullfitness"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCLS9DzkzBlnFh9m0Y_8oFJgme-cncqxac"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
