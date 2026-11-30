@@ -1,1 +1,27 @@
-{"flutter":{"platforms":{"android":{"default":{"projectId":"fullfitness-shewhocodes","appId":"1:161357299654:android:fff5ab68261887b88c7cc7","fileOutput":"android/app/google-services.json"}},"dart":{"lib/firebase_options.dart":{"projectId":"fullfitness-shewhocodes","configurations":{"android":"1:161357299654:android:fff5ab68261887b88c7cc7","ios":"1:161357299654:ios:58db14a5cecb367c8c7cc7","web":"1:161357299654:web:a667bc43b6bd6fed8c7cc7","windows":"1:161357299654:web:7bdaa0c87a12c8dd8c7cc7"}}}}}}
+{
+  "firestore": {
+    "rules": "firestore.rules"
+  },
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "fullfitness-shewhocodes",
+          "appId": "1:161357299654:android:fff5ab68261887b88c7cc7",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "fullfitness-shewhocodes",
+          "configurations": {
+            "android": "1:161357299654:android:fff5ab68261887b88c7cc7",
+            "ios": "1:161357299654:ios:58db14a5cecb367c8c7cc7",
+            "web": "1:161357299654:web:a667bc43b6bd6fed8c7cc7",
+            "windows": "1:161357299654:web:7bdaa0c87a12c8dd8c7cc7"
+          }
+        }
+      }
+    }
+  }
+}
