@@ -77,6 +77,25 @@ void main() {
       expect(p.needsClearance, isTrue);
     });
 
+    test('"Prefer not to say" on pregnancy is treated cautiously', () {
+      final p = profile(
+        born: adult,
+        health: const HealthSafety(pregnancy: PregnancyStatus.preferNot),
+      );
+      expect(p.allowCalorieDeficit, isFalse);
+      expect(p.allowFasting, isFalse);
+      expect(p.pregnancySafeOnly, isTrue);
+    });
+
+    test('"None of these" on pregnancy changes nothing', () {
+      final p = profile(
+        born: adult,
+        health: const HealthSafety(pregnancy: PregnancyStatus.none),
+      );
+      expect(p.allowCalorieDeficit, isTrue);
+      expect(p.pregnancySafeOnly, isFalse);
+    });
+
     test('"Prefer not to say" on eating history turns on Gentle mode', () {
       final p = profile(
         born: adult,

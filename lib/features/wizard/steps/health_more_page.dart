@@ -39,7 +39,14 @@ class HealthMorePage extends ConsumerWidget {
               onSelected: (p) => controller.updateHealth((h) => h.copyWith(pregnancy: p)),
             ),
           ),
-          if (health.pregnancy?.changesPlan ?? false)
+          if (health.pregnancy == PregnancyStatus.preferNot)
+            const NoticeCard(
+              tone: NoticeTone.caution,
+              message: "That's fine. To be safe, your plan will use pregnancy-safe exercises "
+                  'and skip calorie cutting and fasting. You can change this answer in '
+                  'Settings anytime.',
+            )
+          else if (health.pregnancy?.changesPlan ?? false)
             const NoticeCard(
               tone: NoticeTone.caution,
               message: 'Your plan will use pregnancy- and postpartum-safe exercises, with no '

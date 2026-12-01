@@ -74,7 +74,9 @@ enum PregnancyStatus {
   const PregnancyStatus(this.label);
   final String label;
 
-  bool get changesPlan => this == pregnant || this == postpartum || this == breastfeeding;
+  /// "Prefer not to say" is treated cautiously, the same as the three
+  /// answers that change the plan.
+  bool get changesPlan => this != none;
 }
 
 /// Step 2 answers. For the multi-select questions, `none…` records an
