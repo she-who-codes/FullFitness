@@ -5,6 +5,7 @@ import 'steps/about_you_basics_page.dart';
 import 'steps/about_you_body_page.dart';
 import 'steps/about_you_days_page.dart';
 import 'steps/day_shape_page.dart';
+import 'steps/diet_rules_page.dart';
 import 'steps/drinks_shakes_page.dart';
 import 'steps/equipment_list_page.dart';
 import 'steps/experience_page.dart';
@@ -100,7 +101,7 @@ final wizardPages = <WizardPageDef>[
   WizardPageDef(step: 7, builder: (_) => const DrinksShakesPage()),
   WizardPageDef(step: 8, builder: (_) => const DayShapePage()),
   WizardPageDef(step: 8, builder: (_) => const FastingPage()),
-  _placeholder(9, 'Diet rules'),
+  WizardPageDef(step: 9, builder: (_) => const DietRulesPage()),
   _placeholder(10, 'Rewards'),
   _placeholder(11, 'Motivation & check-ins'),
   _placeholder(12, 'Review'),

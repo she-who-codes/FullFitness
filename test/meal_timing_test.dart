@@ -84,6 +84,18 @@ void main() {
       expect(timing.workoutOutsideWindow(WorkoutTime.earlyMorning), isTrue);
     });
 
+    test('an exact workout time is used over the band', () {
+      // Band says afternoon (3 pm, inside noon–8 pm), but they train at 9 pm.
+      final timing = sixteenEight();
+      expect(
+        timing.workoutOutsideWindow(
+          WorkoutTime.afternoon,
+          exact: const TimeOfDay(hour: 21, minute: 0),
+        ),
+        isTrue,
+      );
+    });
+
     test('the suggested start leaves an hour to eat', () {
       final start = sixteenEight().windowStartForWorkout(WorkoutTime.earlyMorning);
       expect(start, const TimeOfDay(hour: 5, minute: 0));

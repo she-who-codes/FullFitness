@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../widgets/chip_choices.dart';
 import '../widgets/question.dart';
 import '../widgets/step_header.dart';
+import '../widgets/time_button.dart';
 import '../wizard_answers.dart';
 import '../wizard_controller.dart';
 
@@ -109,9 +110,23 @@ class WeeklySchedulePage extends ConsumerWidget {
             options: WorkoutTime.values,
             labelOf: (o) => o.label,
             selected: schedule.workoutTime,
-            onSelected: (o) => controller.updateSchedule((s) => s.copyWith(workoutTime: o)),
+            onSelected: (o) => controller.updateSchedule(
+              (s) => s.copyWith(workoutTime: o, workoutClock: o == WorkoutTime.varies ? null : s.workoutClock),
+            ),
           ),
         ),
+        if (schedule.workoutTime != null && schedule.workoutTime != WorkoutTime.varies) ...[
+          const SizedBox(height: 12),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TimeButton(
+              label: 'Exact time (optional)',
+              value: schedule.workoutClock,
+              initial: typicalTimeOf(schedule.workoutTime) ?? const TimeOfDay(hour: 8, minute: 0),
+              onChanged: (t) => controller.updateSchedule((s) => s.copyWith(workoutClock: t)),
+            ),
+          ),
+        ],
         Question(
           label: 'What do you want on rest days?',
           child: SingleChoiceChips<RestDayStyle>(

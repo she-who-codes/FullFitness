@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart' show TimeOfDay;
 
 import '../wizard_answers.dart' show MainGoal;
 
@@ -109,6 +110,7 @@ class PlanSchedule {
     this.days = const {Weekday.mon, Weekday.wed, Weekday.fri},
     this.sessionLength,
     this.workoutTime,
+    this.workoutClock,
     this.restDays,
     this.constraints = const {},
     this.noConstraints = false,
@@ -123,6 +125,9 @@ class PlanSchedule {
   final Set<Weekday> days;
   final SessionLength? sessionLength;
   final WorkoutTime? workoutTime;
+
+  /// Optional exact workout time within [workoutTime].
+  final TimeOfDay? workoutClock;
   final RestDayStyle? restDays;
   final Set<ScheduleConstraint> constraints;
   final bool noConstraints;
@@ -152,6 +157,7 @@ class PlanSchedule {
     Set<Weekday>? days,
     Object? sessionLength = _unset,
     Object? workoutTime = _unset,
+    Object? workoutClock = _unset,
     Object? restDays = _unset,
     Set<ScheduleConstraint>? constraints,
     bool? noConstraints,
@@ -165,6 +171,7 @@ class PlanSchedule {
       days: days ?? this.days,
       sessionLength: pick(sessionLength, this.sessionLength),
       workoutTime: pick(workoutTime, this.workoutTime),
+      workoutClock: pick(workoutClock, this.workoutClock),
       restDays: pick(restDays, this.restDays),
       constraints: constraints ?? this.constraints,
       noConstraints: noConstraints ?? this.noConstraints,

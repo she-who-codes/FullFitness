@@ -23,8 +23,10 @@ class FastingPage extends ConsumerWidget {
     final controller = ref.read(wizardProvider.notifier);
     final safety = SafetyProfile.from(answers, ref.watch(clockProvider)());
     final workoutBand = answers.schedule.workoutTime;
-    final outside = safety.allowFasting ? timing.workoutOutsideWindow(workoutBand) : null;
-    final suggestedStart = timing.windowStartForWorkout(workoutBand);
+    final exact = answers.schedule.workoutClock;
+    final outside =
+        safety.allowFasting ? timing.workoutOutsideWindow(workoutBand, exact: exact) : null;
+    final suggestedStart = timing.windowStartForWorkout(workoutBand, exact: exact);
     final minutes = timing.windowMinutes;
     final windowLength = minutes == null
         ? null
@@ -146,7 +148,8 @@ class FastingPage extends ConsumerWidget {
         if (outside == true && suggestedStart != null) ...[
           NoticeCard(
             tone: NoticeTone.caution,
-            message: 'Your ${workoutBand!.label.toLowerCase()} workouts fall outside your eating '
+            message: 'Your ${exact != null ? exact.format(context) : workoutBand!.label.toLowerCase()} '
+                'workouts fall outside your eating '
                 'window, but you need to eat first. Start eating at '
                 '${suggestedStart.format(context)} instead, or change your workout time in Step 4.',
           ),

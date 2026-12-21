@@ -170,10 +170,12 @@ class MealTiming {
   /// Design doc timing rule: someone who must eat before training, with a
   /// workout time that falls outside their eating window. Null when it can't
   /// be told (no window, no start time, or the workout time varies).
-  bool? workoutOutsideWindow(WorkoutTime? band) {
+  /// [exact] is the person's own workout time; without it the band's
+  /// typical time is used.
+  bool? workoutOutsideWindow(WorkoutTime? band, {TimeOfDay? exact}) {
     final length = windowMinutes;
     final start = windowStart;
-    final workout = typicalTimeOf(band);
+    final workout = exact ?? typicalTimeOf(band);
     if (preWorkout != PreWorkoutFood.yes || length == null || start == null || workout == null) {
       return null;
     }
@@ -182,8 +184,8 @@ class MealTiming {
   }
 
   /// A window start that leaves an hour to eat before the workout.
-  TimeOfDay? windowStartForWorkout(WorkoutTime? band) {
-    final workout = typicalTimeOf(band);
+  TimeOfDay? windowStartForWorkout(WorkoutTime? band, {TimeOfDay? exact}) {
+    final workout = exact ?? typicalTimeOf(band);
     return workout == null ? null : timeFromMinutes(minutesOf(workout) - 60);
   }
 
