@@ -63,6 +63,9 @@ class WizardController extends Notifier<WizardState> {
   void updateWorkout(WorkoutPrefs Function(WorkoutPrefs current) change) =>
       update((a) => a.copyWith(workout: change(a.workout)));
 
+  void updateFood(FoodPrefs Function(FoodPrefs current) change) =>
+      update((a) => a.copyWith(food: change(a.food)));
+
   void updateFitnessCheck(FitnessCheck Function(FitnessCheck current) change) =>
       updateWorkout((w) => w.copyWith(fitnessCheck: change(w.fitnessCheck)));
 }

@@ -11,7 +11,9 @@ class HomeScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final level = ref.watch(wizardProvider.select((s) => s.answers.comfortLevel));
+    final answers = ref.watch(wizardProvider.select((s) => s.answers));
+    final level = answers.comfortLevel;
+    final food = answers.food;
     final meals = ref.watch(mealsProvider);
 
     return Scaffold(
@@ -20,7 +22,13 @@ class HomeScreen extends ConsumerWidget {
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, _) => Center(child: Text('Could not load meals: $error')),
         data: (all) {
-          final fits = mealsFor(all, level: level);
+          final fits = mealsFor(
+            all,
+            level: level,
+            maxSteps: food.effectiveStepCap(level).max,
+            maxMinutes: food.effectiveTimeCap(level).max,
+            allergens: food.allergenTerms,
+          );
           return ListView(
             padding: const EdgeInsets.all(24),
             children: [

@@ -78,3 +78,7 @@ class MultiChoiceChips<T> extends StatelessWidget {
     );
   }
 }
+
+/// A copy of [set] with [value] added or removed.
+Set<T> toggled<T>(Set<T> set, T value, bool on) =>
+    on ? {...set, value} : ({...set}..remove(value));

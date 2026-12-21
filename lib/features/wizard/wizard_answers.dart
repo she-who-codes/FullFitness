@@ -3,12 +3,14 @@ import 'package:flutter/foundation.dart';
 import '../meals/comfort_level.dart';
 import 'models/about_you.dart';
 import 'models/equipment_setup.dart';
+import 'models/food_prefs.dart';
 import 'models/health_safety.dart';
 import 'models/plan_schedule.dart';
 import 'models/workout_prefs.dart';
 
 export 'models/about_you.dart';
 export 'models/equipment_setup.dart';
+export 'models/food_prefs.dart';
 export 'models/health_safety.dart';
 export 'models/plan_schedule.dart';
 export 'models/workout_prefs.dart';
@@ -41,6 +43,7 @@ class WizardAnswers {
     this.schedule = const PlanSchedule(),
     this.equipment = const EquipmentSetup(),
     this.workout = const WorkoutPrefs(),
+    this.food = const FoodPrefs(),
     this.comfortExampleIds = const {},
   });
 
@@ -64,6 +67,9 @@ class WizardAnswers {
   /// Step 6.
   final WorkoutPrefs workout;
 
+  /// Step 7.
+  final FoodPrefs food;
+
   /// The chosen plan length, or the one recommended for the main goal.
   PlanLength get planLength =>
       schedule.length ?? PlanLength.recommendedFor(mainGoal);
@@ -83,6 +89,7 @@ class WizardAnswers {
     PlanSchedule? schedule,
     EquipmentSetup? equipment,
     WorkoutPrefs? workout,
+    FoodPrefs? food,
     Set<String>? comfortExampleIds,
   }) {
     return WizardAnswers(
@@ -93,6 +100,7 @@ class WizardAnswers {
       schedule: schedule ?? this.schedule,
       equipment: equipment ?? this.equipment,
       workout: workout ?? this.workout,
+      food: food ?? this.food,
       comfortExampleIds: comfortExampleIds ?? this.comfortExampleIds,
     );
   }

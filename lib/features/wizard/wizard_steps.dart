@@ -4,14 +4,19 @@ import '../safety/safety_profile.dart';
 import 'steps/about_you_basics_page.dart';
 import 'steps/about_you_body_page.dart';
 import 'steps/about_you_days_page.dart';
+import 'steps/drinks_shakes_page.dart';
 import 'steps/equipment_list_page.dart';
 import 'steps/experience_page.dart';
 import 'steps/fitness_check_page.dart';
+import 'steps/food_diet_page.dart';
+import 'steps/food_life_page.dart';
+import 'steps/food_tastes_page.dart';
 import 'steps/goals_step.dart';
 import 'steps/health_body_page.dart';
 import 'steps/health_more_page.dart';
 import 'steps/health_screening_page.dart';
 import 'steps/kitchen_comfort_step.dart';
+import 'steps/kitchen_limits_page.dart';
 import 'steps/placeholder_step.dart';
 import 'steps/plan_length_page.dart';
 import 'steps/training_setup_page.dart';
@@ -85,7 +90,12 @@ final wizardPages = <WizardPageDef>[
     canContinue: (answers, _) => answers.workout.fitnessCheck.isComplete,
   ),
   WizardPageDef(step: 6, builder: (_) => const TrainingStylePage()),
+  WizardPageDef(step: 7, builder: (_) => const FoodDietPage()),
+  WizardPageDef(step: 7, builder: (_) => const FoodTastesPage()),
   WizardPageDef(step: 7, builder: (_) => const KitchenComfortStep()),
+  WizardPageDef(step: 7, builder: (_) => const KitchenLimitsPage()),
+  WizardPageDef(step: 7, builder: (_) => const FoodLifePage()),
+  WizardPageDef(step: 7, builder: (_) => const DrinksShakesPage()),
   _placeholder(8, 'Fasting & meal times'),
   _placeholder(9, 'Diet rules'),
   _placeholder(10, 'Rewards'),
