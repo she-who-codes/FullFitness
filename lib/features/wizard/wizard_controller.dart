@@ -56,6 +56,9 @@ class WizardController extends Notifier<WizardState> {
 
   void updateSchedule(PlanSchedule Function(PlanSchedule current) change) =>
       update((a) => a.copyWith(schedule: change(a.schedule)));
+
+  void updateEquipment(EquipmentSetup Function(EquipmentSetup current) change) =>
+      update((a) => a.copyWith(equipment: change(a.equipment)));
 }
 
 final wizardProvider =

@@ -2,10 +2,12 @@ import 'package:flutter/foundation.dart';
 
 import '../meals/comfort_level.dart';
 import 'models/about_you.dart';
+import 'models/equipment_setup.dart';
 import 'models/health_safety.dart';
 import 'models/plan_schedule.dart';
 
 export 'models/about_you.dart';
+export 'models/equipment_setup.dart';
 export 'models/health_safety.dart';
 export 'models/plan_schedule.dart';
 
@@ -35,6 +37,7 @@ class WizardAnswers {
     this.health = const HealthSafety(),
     this.mainGoal,
     this.schedule = const PlanSchedule(),
+    this.equipment = const EquipmentSetup(),
     this.comfortExampleIds = const {},
   });
 
@@ -51,6 +54,9 @@ class WizardAnswers {
 
   /// Step 4.
   final PlanSchedule schedule;
+
+  /// Step 5.
+  final EquipmentSetup equipment;
 
   /// The chosen plan length, or the one recommended for the main goal.
   PlanLength get planLength =>
@@ -69,6 +75,7 @@ class WizardAnswers {
     HealthSafety? health,
     MainGoal? mainGoal,
     PlanSchedule? schedule,
+    EquipmentSetup? equipment,
     Set<String>? comfortExampleIds,
   }) {
     return WizardAnswers(
@@ -77,6 +84,7 @@ class WizardAnswers {
       health: health ?? this.health,
       mainGoal: mainGoal ?? this.mainGoal,
       schedule: schedule ?? this.schedule,
+      equipment: equipment ?? this.equipment,
       comfortExampleIds: comfortExampleIds ?? this.comfortExampleIds,
     );
   }
