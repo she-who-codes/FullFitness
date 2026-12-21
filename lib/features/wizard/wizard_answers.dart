@@ -5,6 +5,7 @@ import 'models/about_you.dart';
 import 'models/equipment_setup.dart';
 import 'models/food_prefs.dart';
 import 'models/health_safety.dart';
+import 'models/meal_timing.dart';
 import 'models/plan_schedule.dart';
 import 'models/workout_prefs.dart';
 
@@ -12,6 +13,7 @@ export 'models/about_you.dart';
 export 'models/equipment_setup.dart';
 export 'models/food_prefs.dart';
 export 'models/health_safety.dart';
+export 'models/meal_timing.dart';
 export 'models/plan_schedule.dart';
 export 'models/workout_prefs.dart';
 
@@ -44,6 +46,7 @@ class WizardAnswers {
     this.equipment = const EquipmentSetup(),
     this.workout = const WorkoutPrefs(),
     this.food = const FoodPrefs(),
+    this.mealTiming = const MealTiming(),
     this.comfortExampleIds = const {},
   });
 
@@ -70,6 +73,9 @@ class WizardAnswers {
   /// Step 7.
   final FoodPrefs food;
 
+  /// Step 8.
+  final MealTiming mealTiming;
+
   /// The chosen plan length, or the one recommended for the main goal.
   PlanLength get planLength =>
       schedule.length ?? PlanLength.recommendedFor(mainGoal);
@@ -90,6 +96,7 @@ class WizardAnswers {
     EquipmentSetup? equipment,
     WorkoutPrefs? workout,
     FoodPrefs? food,
+    MealTiming? mealTiming,
     Set<String>? comfortExampleIds,
   }) {
     return WizardAnswers(
@@ -101,6 +108,7 @@ class WizardAnswers {
       equipment: equipment ?? this.equipment,
       workout: workout ?? this.workout,
       food: food ?? this.food,
+      mealTiming: mealTiming ?? this.mealTiming,
       comfortExampleIds: comfortExampleIds ?? this.comfortExampleIds,
     );
   }
