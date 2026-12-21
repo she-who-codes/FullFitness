@@ -5,39 +5,58 @@ import 'package:fullfitness/features/wizard/wizard_answers.dart';
 
 const noon = TimeOfDay(hour: 12, minute: 0);
 
-MealTiming sixteenEight({TimeOfDay? start = noon, PreWorkoutFood? pre = PreWorkoutFood.yes}) =>
-    MealTiming(
-      fasting: FastingInterest.wantToTry,
-      schedule: FastingSchedule.sixteenEight,
-      windowStart: start,
-      preWorkout: pre,
-    );
+MealTiming sixteenEight({TimeOfDay start = noon, PreWorkoutFood? pre = PreWorkoutFood.yes}) =>
+    MealTiming(fasting: FastingInterest.wantToTry, preWorkout: pre)
+        .withStart(start)
+        .withSchedule(FastingSchedule.sixteenEight);
 
 void main() {
   group('eating window', () {
     test('no fasting means no window', () {
-      expect(const MealTiming().windowHours, isNull);
+      expect(const MealTiming().windowMinutes, isNull);
     });
 
-    test('16:8 is an 8-hour window', () {
-      expect(sixteenEight().windowHours, 8);
+    test('a preset fills in the end time from the start', () {
+      final timing = sixteenEight();
+      expect(timing.windowStart, noon);
+      expect(timing.windowEnd, const TimeOfDay(hour: 20, minute: 0));
+      expect(timing.windowMinutes, 8 * 60);
     });
 
-    test('custom uses the typed hours', () {
-      const timing = MealTiming(
-        fasting: FastingInterest.already,
-        schedule: FastingSchedule.custom,
-        customWindowHours: 10,
-      );
-      expect(timing.windowHours, 10);
+    test('a preset with no start yet starts at noon', () {
+      final timing = const MealTiming(fasting: FastingInterest.already)
+          .withSchedule(FastingSchedule.fourteenTen);
+      expect(timing.windowStart, noon);
+      expect(timing.windowEnd, const TimeOfDay(hour: 22, minute: 0));
+    });
+
+    test('moving the start keeps the length', () {
+      final timing = sixteenEight().withStart(const TimeOfDay(hour: 10, minute: 30));
+      expect(timing.windowEnd, const TimeOfDay(hour: 18, minute: 30));
+      expect(timing.schedule, FastingSchedule.sixteenEight);
+    });
+
+    test('an end time that matches no preset makes the schedule Custom', () {
+      final timing = sixteenEight().withEnd(const TimeOfDay(hour: 19, minute: 30));
+      expect(timing.schedule, FastingSchedule.custom);
+      expect(timing.windowMinutes, 7 * 60 + 30);
+    });
+
+    test('an end time that matches a preset picks that preset', () {
+      final timing = sixteenEight().withEnd(const TimeOfDay(hour: 22, minute: 0));
+      expect(timing.schedule, FastingSchedule.fourteenTen);
+    });
+
+    test('a window can run past midnight', () {
+      final timing = sixteenEight().withStart(const TimeOfDay(hour: 20, minute: 0));
+      expect(timing.windowEnd, const TimeOfDay(hour: 4, minute: 0));
+      expect(timing.windowMinutes, 8 * 60);
     });
 
     test('5:2 has no daily window', () {
-      const timing = MealTiming(
-        fasting: FastingInterest.already,
-        schedule: FastingSchedule.fiveTwo,
-      );
-      expect(timing.windowHours, isNull);
+      final timing = sixteenEight().withSchedule(FastingSchedule.fiveTwo);
+      expect(timing.hasDailyWindow, isFalse);
+      expect(timing.windowMinutes, isNull);
     });
   });
 
@@ -72,9 +91,7 @@ void main() {
 
     test('moving the window start clears the flag', () {
       final timing = sixteenEight();
-      final fixed = timing.copyWith(
-        windowStart: timing.windowStartForWorkout(WorkoutTime.earlyMorning),
-      );
+      final fixed = timing.withStart(timing.windowStartForWorkout(WorkoutTime.earlyMorning)!);
       expect(fixed.workoutOutsideWindow(WorkoutTime.earlyMorning), isFalse);
     });
   });

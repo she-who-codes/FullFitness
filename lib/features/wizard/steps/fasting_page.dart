@@ -5,7 +5,6 @@ import '../../safety/safety_profile.dart';
 import '../widgets/chip_choices.dart';
 import '../widgets/choice_card.dart';
 import '../widgets/notice_card.dart';
-import '../widgets/number_field.dart';
 import '../widgets/question.dart';
 import '../widgets/step_header.dart';
 import '../widgets/time_button.dart';
@@ -26,6 +25,12 @@ class FastingPage extends ConsumerWidget {
     final workoutBand = answers.schedule.workoutTime;
     final outside = safety.allowFasting ? timing.workoutOutsideWindow(workoutBand) : null;
     final suggestedStart = timing.windowStartForWorkout(workoutBand);
+    final minutes = timing.windowMinutes;
+    final windowLength = minutes == null
+        ? null
+        : (minutes % 60 == 0
+            ? '${minutes ~/ 60} hours'
+            : '${minutes ~/ 60} h ${minutes % 60} min');
 
     String whyNoFasting() {
       if (safety.needsParentConsent) return "Fasting isn't part of plans for people under 18.";
@@ -70,8 +75,7 @@ class FastingPage extends ConsumerWidget {
                       subtitle: schedule.detail,
                       badge: schedule == FastingSchedule.recommendedStart ? 'Starter' : null,
                       selected: timing.schedule == schedule,
-                      onTap: () =>
-                          controller.updateMealTiming((m) => m.copyWith(schedule: schedule)),
+                      onTap: () => controller.updateMealTiming((m) => m.withSchedule(schedule)),
                     ),
                     const SizedBox(height: 8),
                   ],
@@ -79,7 +83,7 @@ class FastingPage extends ConsumerWidget {
                     alignment: Alignment.centerLeft,
                     child: TextButton(
                       onPressed: () => controller.updateMealTiming(
-                        (m) => m.copyWith(schedule: FastingSchedule.recommendedStart),
+                        (m) => m.withSchedule(FastingSchedule.recommendedStart),
                       ),
                       child: const Text('Help me choose'),
                     ),
@@ -87,29 +91,41 @@ class FastingPage extends ConsumerWidget {
                 ],
               ),
             ),
-            if (timing.schedule == FastingSchedule.custom)
+            if (timing.hasDailyWindow)
               Question(
-                label: 'How many hours is your eating window?',
-                child: NumberField(
-                  label: 'Hours',
-                  suffix: 'h',
-                  value: timing.customWindowHours?.toDouble(),
-                  onChanged: (v) => controller.updateMealTiming(
-                    (m) => m.copyWith(customWindowHours: v?.round().clamp(4, 14).toInt()),
-                  ),
-                ),
-              ),
-            if (timing.windowHours != null)
-              Question(
-                label: 'When should your eating window start?',
-                child: Align(
-                  alignment: Alignment.centerLeft,
-                  child: TimeButton(
-                    label: 'Start',
-                    value: timing.windowStart,
-                    initial: const TimeOfDay(hour: 11, minute: 0),
-                    onChanged: (t) => controller.updateMealTiming((m) => m.copyWith(windowStart: t)),
-                  ),
+                label: 'Your eating window',
+                help: 'Set your own start and end times. The schedule above updates to match.',
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Wrap(
+                      spacing: 12,
+                      runSpacing: 12,
+                      children: [
+                        TimeButton(
+                          label: 'Start',
+                          value: timing.windowStart,
+                          initial: const TimeOfDay(hour: 12, minute: 0),
+                          onChanged: (t) => controller.updateMealTiming((m) => m.withStart(t)),
+                        ),
+                        TimeButton(
+                          label: 'End',
+                          value: timing.windowEnd,
+                          initial: const TimeOfDay(hour: 20, minute: 0),
+                          onChanged: (t) => controller.updateMealTiming((m) => m.withEnd(t)),
+                        ),
+                      ],
+                    ),
+                    if (windowLength != null) ...[
+                      const SizedBox(height: 8),
+                      Text(
+                        'You eat for $windowLength and fast for the rest of the day.',
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                              color: Theme.of(context).colorScheme.onSurfaceVariant,
+                            ),
+                      ),
+                    ],
+                  ],
                 ),
               ),
             if (answers.food.rules.contains(FoodRule.seasonalFasts))
@@ -139,7 +155,7 @@ class FastingPage extends ConsumerWidget {
             alignment: Alignment.centerLeft,
             child: FilledButton.tonal(
               onPressed: () =>
-                  controller.updateMealTiming((m) => m.copyWith(windowStart: suggestedStart)),
+                  controller.updateMealTiming((m) => m.withStart(suggestedStart)),
               child: Text('Start eating at ${suggestedStart.format(context)}'),
             ),
           ),

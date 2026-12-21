@@ -22,7 +22,7 @@ enum FastingSchedule {
   sixteenEight('16:8', 'Eat within 8 hours', 8),
   eighteenSix('18:6', 'Eat within 6 hours', 6),
   fiveTwo('5:2', 'Two lighter days a week, no daily window', null),
-  custom('Custom', 'Set your own eating window', null);
+  custom('Custom', 'Set your own start and end times', null);
 
   const FastingSchedule(this.label, this.detail, this.windowHours);
   final String label;
@@ -31,6 +31,12 @@ enum FastingSchedule {
 
   /// What "Help me choose" picks: the gentlest daily schedule.
   static const recommendedStart = twelveTwelve;
+
+  /// The preset whose window is exactly [minutes] long, else [custom].
+  static FastingSchedule forWindow(int minutes) => values.firstWhere(
+        (s) => s.windowHours != null && s.windowHours! * 60 == minutes,
+        orElse: () => custom,
+      );
 }
 
 /// Design doc 8.8.
@@ -80,8 +86,8 @@ class MealTiming {
     this.weekendBed,
     this.fasting,
     this.schedule,
-    this.customWindowHours,
     this.windowStart,
+    this.windowEnd,
     this.mealsPerDay,
     this.snacks,
     this.preWorkout,
@@ -95,8 +101,12 @@ class MealTiming {
   final TimeOfDay? weekendBed;
   final FastingInterest? fasting;
   final FastingSchedule? schedule;
-  final int? customWindowHours;
+
+  /// The person's own eating window. A schedule pre-fills these; editing
+  /// either time keeps them, and a length that matches no preset makes the
+  /// schedule Custom.
   final TimeOfDay? windowStart;
+  final TimeOfDay? windowEnd;
   final int? mealsPerDay;
   final int? snacks;
   final PreWorkoutFood? preWorkout;
@@ -105,24 +115,70 @@ class MealTiming {
   bool get wantsFasting =>
       fasting == FastingInterest.already || fasting == FastingInterest.wantToTry;
 
-  /// Daily eating window in hours, or null when there isn't one
-  /// (no fasting, 5:2, or a schedule not finished yet).
-  int? get windowHours => !wantsFasting
-      ? null
-      : (schedule == FastingSchedule.custom ? customWindowHours : schedule?.windowHours);
+  bool get hasDailyWindow =>
+      wantsFasting && schedule != null && schedule != FastingSchedule.fiveTwo;
+
+  /// Length of the daily eating window in minutes, or null when there isn't
+  /// one (no fasting, 5:2, nothing picked yet).
+  int? get windowMinutes {
+    if (!hasDailyWindow) return null;
+    final start = windowStart;
+    final end = windowEnd;
+    if (start != null && end != null) {
+      final length = (minutesOf(end) - minutesOf(start)) % 1440;
+      return length == 0 ? null : length;
+    }
+    final hours = schedule?.windowHours;
+    return hours == null ? null : hours * 60;
+  }
+
+  static const _defaultStart = TimeOfDay(hour: 12, minute: 0);
+
+  /// Picks a schedule. Presets fill in the end time from the start time
+  /// (noon if none yet); Custom and 5:2 keep whatever times are set.
+  MealTiming withSchedule(FastingSchedule picked) {
+    final hours = picked.windowHours;
+    if (hours == null) return copyWith(schedule: picked);
+    final start = windowStart ?? _defaultStart;
+    return copyWith(
+      schedule: picked,
+      windowStart: start,
+      windowEnd: timeFromMinutes(minutesOf(start) + hours * 60),
+    );
+  }
+
+  /// Moves the start time, keeping the window's length.
+  MealTiming withStart(TimeOfDay start) {
+    final length = windowMinutes ?? (schedule?.windowHours ?? 8) * 60;
+    return copyWith(
+      windowStart: start,
+      windowEnd: timeFromMinutes(minutesOf(start) + length),
+    );
+  }
+
+  /// Sets the end time. The schedule follows the new length.
+  MealTiming withEnd(TimeOfDay end) {
+    final start = windowStart ?? _defaultStart;
+    final length = (minutesOf(end) - minutesOf(start)) % 1440;
+    return copyWith(
+      windowStart: start,
+      windowEnd: end,
+      schedule: FastingSchedule.forWindow(length),
+    );
+  }
 
   /// Design doc timing rule: someone who must eat before training, with a
   /// workout time that falls outside their eating window. Null when it can't
   /// be told (no window, no start time, or the workout time varies).
   bool? workoutOutsideWindow(WorkoutTime? band) {
-    final hours = windowHours;
+    final length = windowMinutes;
     final start = windowStart;
     final workout = typicalTimeOf(band);
-    if (preWorkout != PreWorkoutFood.yes || hours == null || start == null || workout == null) {
+    if (preWorkout != PreWorkoutFood.yes || length == null || start == null || workout == null) {
       return null;
     }
-    final sinceStart = ((minutesOf(workout) - minutesOf(start)) % 1440 + 1440) % 1440;
-    return sinceStart > hours * 60;
+    final sinceStart = (minutesOf(workout) - minutesOf(start)) % 1440;
+    return sinceStart > length;
   }
 
   /// A window start that leaves an hour to eat before the workout.
@@ -139,8 +195,8 @@ class MealTiming {
     Object? weekendBed = _unset,
     Object? fasting = _unset,
     Object? schedule = _unset,
-    Object? customWindowHours = _unset,
     Object? windowStart = _unset,
+    Object? windowEnd = _unset,
     Object? mealsPerDay = _unset,
     Object? snacks = _unset,
     Object? preWorkout = _unset,
@@ -156,8 +212,8 @@ class MealTiming {
       weekendBed: pick(weekendBed, this.weekendBed),
       fasting: pick(fasting, this.fasting),
       schedule: pick(schedule, this.schedule),
-      customWindowHours: pick(customWindowHours, this.customWindowHours),
       windowStart: pick(windowStart, this.windowStart),
+      windowEnd: pick(windowEnd, this.windowEnd),
       mealsPerDay: pick(mealsPerDay, this.mealsPerDay),
       snacks: pick(snacks, this.snacks),
       preWorkout: pick(preWorkout, this.preWorkout),
