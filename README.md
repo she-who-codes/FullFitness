@@ -69,9 +69,9 @@ lib/
     wizard/                 12-step setup wizard
       wizard_answers.dart   answers collected so far
       wizard_controller.dart
-      models/               answer models: AboutYou, HealthSafety, PlanSchedule, EquipmentSetup
+      models/               answer models: AboutYou, HealthSafety, PlanSchedule, EquipmentSetup, WorkoutPrefs
       wizard_steps.dart     page order; a step can span several pages
-                            built: About you (1), Health & safety (2), Goals (3), Plan & schedule (4), Equipment (5), Kitchen comfort (7)
+                            built: About you (1), Health & safety (2), Goals (3), Plan & schedule (4), Equipment (5), Workout preferences (6), Kitchen comfort (7)
       screens/              Welcome, wizard shell (progress, Back/Continue gating)
       steps/                one widget per page
       widgets/              ChoiceCard, StepHeader, Question, NoticeCard, chips, NumberField

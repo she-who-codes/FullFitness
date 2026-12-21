@@ -53,6 +53,12 @@ class SafetyProfile {
     );
   }
 
+  /// The intensity the plan starts at. A clearance flag starts everyone at
+  /// Gentle until they confirm with their doctor; otherwise the person's
+  /// choice, defaulting to Challenging.
+  Intensity startingIntensity(Intensity? chosen) =>
+      needsClearance ? Intensity.gentle : (chosen ?? Intensity.challenging);
+
   static const minimumAge = 12;
   static const adultAge = 18;
   static const olderAdultAge = 65;

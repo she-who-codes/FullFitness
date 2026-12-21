@@ -5,11 +5,13 @@ import 'models/about_you.dart';
 import 'models/equipment_setup.dart';
 import 'models/health_safety.dart';
 import 'models/plan_schedule.dart';
+import 'models/workout_prefs.dart';
 
 export 'models/about_you.dart';
 export 'models/equipment_setup.dart';
 export 'models/health_safety.dart';
 export 'models/plan_schedule.dart';
+export 'models/workout_prefs.dart';
 
 enum SetupPath { full, quick }
 
@@ -38,6 +40,7 @@ class WizardAnswers {
     this.mainGoal,
     this.schedule = const PlanSchedule(),
     this.equipment = const EquipmentSetup(),
+    this.workout = const WorkoutPrefs(),
     this.comfortExampleIds = const {},
   });
 
@@ -58,6 +61,9 @@ class WizardAnswers {
   /// Step 5.
   final EquipmentSetup equipment;
 
+  /// Step 6.
+  final WorkoutPrefs workout;
+
   /// The chosen plan length, or the one recommended for the main goal.
   PlanLength get planLength =>
       schedule.length ?? PlanLength.recommendedFor(mainGoal);
@@ -76,6 +82,7 @@ class WizardAnswers {
     MainGoal? mainGoal,
     PlanSchedule? schedule,
     EquipmentSetup? equipment,
+    WorkoutPrefs? workout,
     Set<String>? comfortExampleIds,
   }) {
     return WizardAnswers(
@@ -85,6 +92,7 @@ class WizardAnswers {
       mainGoal: mainGoal ?? this.mainGoal,
       schedule: schedule ?? this.schedule,
       equipment: equipment ?? this.equipment,
+      workout: workout ?? this.workout,
       comfortExampleIds: comfortExampleIds ?? this.comfortExampleIds,
     );
   }
