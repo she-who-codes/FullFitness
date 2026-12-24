@@ -103,10 +103,19 @@ enum ExplainFormat {
 enum FitnessTest { pushUps, squats, plank, mile }
 
 enum PushUpStyle {
+  wall('Against a wall'),
   knee('From knees'),
   full('Full');
 
   const PushUpStyle(this.label);
+  final String label;
+}
+
+enum SquatStyle {
+  bodyweight('Bodyweight squats'),
+  chair('Chair squats (sit down, stand up)');
+
+  const SquatStyle(this.label);
   final String label;
 }
 
@@ -118,22 +127,29 @@ enum MileMode {
   final String label;
 }
 
-/// Baseline results for the progress tests. A test counts as answered when
-/// it has a result or was marked "Can't do this one".
+/// Baseline results for the progress tests (design doc 6.3). Required
+/// before the first progress test, not during setup: "Do it later" is
+/// allowed. A test counts as answered when it has a result or was marked
+/// "Can't do this one".
 @immutable
 class FitnessCheck {
   const FitnessCheck({
+    this.later = false,
     this.pushUps,
     this.pushUpStyle = PushUpStyle.knee,
     this.squats,
+    this.squatStyle = SquatStyle.bodyweight,
     this.plankSeconds,
     this.mileSeconds,
     this.mileMode = MileMode.walk,
     this.skipped = const {},
   });
 
+  /// "Do it later": the check waits until before the first progress test.
+  final bool later;
   final int? pushUps;
   final PushUpStyle pushUpStyle;
+  final SquatStyle squatStyle;
 
   /// Bodyweight squats in 60 seconds.
   final int? squats;
@@ -155,9 +171,22 @@ class FitnessCheck {
 
   bool get isComplete => FitnessTest.values.every(isAnswered);
 
+  /// Setup can move on: the check is done, or put off until later.
+  bool get canFinishSetup => later || isComplete;
+
+  /// Safer versions for people whose health answers call for care: wall
+  /// or knee push-ups, chair squats, and a walk instead of a run.
+  FitnessCheck saferVersions() => copyWith(
+        pushUpStyle: pushUpStyle == PushUpStyle.full ? PushUpStyle.knee : pushUpStyle,
+        squatStyle: SquatStyle.chair,
+        mileMode: MileMode.walk,
+      );
+
   FitnessCheck copyWith({
+    bool? later,
     Object? pushUps = _unset,
     PushUpStyle? pushUpStyle,
+    SquatStyle? squatStyle,
     Object? squats = _unset,
     Object? plankSeconds = _unset,
     Object? mileSeconds = _unset,
@@ -167,8 +196,10 @@ class FitnessCheck {
     T? pick<T>(Object? value, T? current) =>
         identical(value, _unset) ? current : value as T?;
     return FitnessCheck(
+      later: later ?? this.later,
       pushUps: pick(pushUps, this.pushUps),
       pushUpStyle: pushUpStyle ?? this.pushUpStyle,
+      squatStyle: squatStyle ?? this.squatStyle,
       squats: pick(squats, this.squats),
       plankSeconds: pick(plankSeconds, this.plankSeconds),
       mileSeconds: pick(mileSeconds, this.mileSeconds),

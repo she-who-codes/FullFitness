@@ -90,7 +90,9 @@ final wizardPages = <WizardPageDef>[
   WizardPageDef(
     step: 6,
     builder: (_) => const FitnessCheckPage(),
-    canContinue: (answers, _) => answers.workout.fitnessCheck.isComplete,
+    canContinue: (answers, today) =>
+        answers.workout.fitnessCheck.canFinishSetup ||
+        SafetyProfile.from(answers, today).holdFitnessCheck,
   ),
   WizardPageDef(step: 6, builder: (_) => const TrainingStylePage()),
   WizardPageDef(step: 7, builder: (_) => const FoodDietPage()),

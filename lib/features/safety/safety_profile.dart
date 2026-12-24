@@ -59,6 +59,15 @@ class SafetyProfile {
   Intensity startingIntensity(Intensity? chosen) =>
       needsClearance ? Intensity.gentle : (chosen ?? Intensity.challenging);
 
+  /// Fitness-check tests swap to safer versions (design doc 6.3).
+  bool get saferFitnessTests =>
+      needsClearance || pregnancySafeOnly || olderAdult ||
+      mobilityNeeds.isNotEmpty || avoidAreas.isNotEmpty;
+
+  /// A pending clearance holds the fitness check until the person confirms
+  /// their doctor's okay.
+  bool get holdFitnessCheck => needsClearance;
+
   static const minimumAge = 12;
   static const adultAge = 18;
   static const olderAdultAge = 65;

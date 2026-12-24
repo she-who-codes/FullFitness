@@ -24,6 +24,26 @@ void main() {
       expect(check.isComplete, isFalse);
     });
 
+    test('"Do it later" lets setup move on', () {
+      expect(const FitnessCheck().canFinishSetup, isFalse);
+      expect(const FitnessCheck(later: true).canFinishSetup, isTrue);
+    });
+
+    test('safer versions: no full push-ups, chair squats, walk only', () {
+      const check = FitnessCheck(
+        pushUpStyle: PushUpStyle.full,
+        mileMode: MileMode.run,
+      );
+      final safer = check.saferVersions();
+      expect(safer.pushUpStyle, PushUpStyle.knee);
+      expect(safer.squatStyle, SquatStyle.chair);
+      expect(safer.mileMode, MileMode.walk);
+      expect(
+        const FitnessCheck(pushUpStyle: PushUpStyle.wall).saferVersions().pushUpStyle,
+        PushUpStyle.wall,
+      );
+    });
+
     test('skipping everything still counts as answered', () {
       final check = FitnessCheck(skipped: FitnessTest.values.toSet());
       expect(check.isComplete, isTrue);
@@ -50,6 +70,39 @@ void main() {
     test('avoiding something clears "Nothing to avoid"', () {
       final prefs = const WorkoutPrefs(noAvoid: true).toggleAvoid(WorkoutStyle.hiit, true);
       expect(prefs.noAvoid, isFalse);
+    });
+  });
+
+  group('fitness check and health answers', () {
+    final today = DateTime(2026, 12, 24);
+    final adult = AboutYou(birthDate: DateTime(1990, 1, 1));
+
+    test('a clearance flag holds the check', () {
+      final safety = SafetyProfile.from(
+        WizardAnswers(
+          aboutYou: adult,
+          health: const HealthSafety(conditions: {Condition.heart}),
+        ),
+        today,
+      );
+      expect(safety.holdFitnessCheck, isTrue);
+    });
+
+    test('knee pain means safer versions but no hold', () {
+      final safety = SafetyProfile.from(
+        WizardAnswers(
+          aboutYou: adult,
+          health: const HealthSafety(painAreas: {BodyArea.knees}),
+        ),
+        today,
+      );
+      expect(safety.saferFitnessTests, isTrue);
+      expect(safety.holdFitnessCheck, isFalse);
+    });
+
+    test('no flags means the standard tests', () {
+      final safety = SafetyProfile.from(WizardAnswers(aboutYou: adult), today);
+      expect(safety.saferFitnessTests, isFalse);
     });
   });
 
