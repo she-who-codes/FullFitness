@@ -8,6 +8,7 @@ import 'models/food_prefs.dart';
 import 'models/health_safety.dart';
 import 'models/meal_timing.dart';
 import 'models/plan_schedule.dart';
+import 'models/reward_prefs.dart';
 import 'models/workout_prefs.dart';
 
 export 'models/about_you.dart';
@@ -17,6 +18,7 @@ export 'models/food_prefs.dart';
 export 'models/health_safety.dart';
 export 'models/meal_timing.dart';
 export 'models/plan_schedule.dart';
+export 'models/reward_prefs.dart';
 export 'models/workout_prefs.dart';
 
 enum SetupPath { full, quick }
@@ -50,6 +52,7 @@ class WizardAnswers {
     this.food = const FoodPrefs(),
     this.mealTiming = const MealTiming(),
     this.dietRules = const DietRules(),
+    this.rewards = const RewardPrefs(),
     this.comfortExampleIds = const {},
   });
 
@@ -82,6 +85,9 @@ class WizardAnswers {
   /// Step 9.
   final DietRules dietRules;
 
+  /// Step 10.
+  final RewardPrefs rewards;
+
   /// The chosen plan length, or the one recommended for the main goal.
   PlanLength get planLength =>
       schedule.length ?? PlanLength.recommendedFor(mainGoal);
@@ -104,6 +110,7 @@ class WizardAnswers {
     FoodPrefs? food,
     MealTiming? mealTiming,
     DietRules? dietRules,
+    RewardPrefs? rewards,
     Set<String>? comfortExampleIds,
   }) {
     return WizardAnswers(
@@ -117,6 +124,7 @@ class WizardAnswers {
       food: food ?? this.food,
       mealTiming: mealTiming ?? this.mealTiming,
       dietRules: dietRules ?? this.dietRules,
+      rewards: rewards ?? this.rewards,
       comfortExampleIds: comfortExampleIds ?? this.comfortExampleIds,
     );
   }

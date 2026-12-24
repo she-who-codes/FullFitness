@@ -22,9 +22,11 @@ import 'steps/kitchen_comfort_step.dart';
 import 'steps/kitchen_limits_page.dart';
 import 'steps/placeholder_step.dart';
 import 'steps/plan_length_page.dart';
+import 'steps/reward_setup_page.dart';
 import 'steps/training_setup_page.dart';
 import 'steps/training_style_page.dart';
 import 'steps/weekly_schedule_page.dart';
+import 'steps/your_rewards_page.dart';
 import 'wizard_answers.dart';
 
 typedef ContinueRule = bool Function(WizardAnswers answers, DateTime today);
@@ -104,7 +106,8 @@ final wizardPages = <WizardPageDef>[
   WizardPageDef(step: 8, builder: (_) => const DayShapePage()),
   WizardPageDef(step: 8, builder: (_) => const FastingPage()),
   WizardPageDef(step: 9, builder: (_) => const DietRulesPage()),
-  _placeholder(10, 'Rewards'),
+  WizardPageDef(step: 10, builder: (_) => const RewardSetupPage()),
+  WizardPageDef(step: 10, builder: (_) => const YourRewardsPage()),
   _placeholder(11, 'Motivation & check-ins'),
   _placeholder(12, 'Review'),
 ];
