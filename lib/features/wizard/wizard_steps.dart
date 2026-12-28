@@ -4,6 +4,8 @@ import '../safety/safety_profile.dart';
 import 'steps/about_you_basics_page.dart';
 import 'steps/about_you_body_page.dart';
 import 'steps/about_you_days_page.dart';
+import 'steps/check_ins_page.dart';
+import 'steps/coach_page.dart';
 import 'steps/day_shape_page.dart';
 import 'steps/diet_rules_page.dart';
 import 'steps/drinks_shakes_page.dart';
@@ -22,6 +24,7 @@ import 'steps/kitchen_comfort_step.dart';
 import 'steps/kitchen_limits_page.dart';
 import 'steps/placeholder_step.dart';
 import 'steps/plan_length_page.dart';
+import 'steps/reminders_page.dart';
 import 'steps/reward_setup_page.dart';
 import 'steps/training_setup_page.dart';
 import 'steps/training_style_page.dart';
@@ -108,6 +111,8 @@ final wizardPages = <WizardPageDef>[
   WizardPageDef(step: 9, builder: (_) => const DietRulesPage()),
   WizardPageDef(step: 10, builder: (_) => const RewardSetupPage()),
   WizardPageDef(step: 10, builder: (_) => const YourRewardsPage()),
-  _placeholder(11, 'Motivation & check-ins'),
+  WizardPageDef(step: 11, builder: (_) => const CoachPage()),
+  WizardPageDef(step: 11, builder: (_) => const CheckInsPage()),
+  WizardPageDef(step: 11, builder: (_) => const RemindersPage()),
   _placeholder(12, 'Review'),
 ];

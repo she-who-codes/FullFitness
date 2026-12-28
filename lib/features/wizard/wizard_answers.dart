@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import '../meals/comfort_level.dart';
 import 'models/about_you.dart';
+import 'models/coaching_prefs.dart';
 import 'models/diet_rules.dart';
 import 'models/equipment_setup.dart';
 import 'models/food_prefs.dart';
@@ -12,6 +13,7 @@ import 'models/reward_prefs.dart';
 import 'models/workout_prefs.dart';
 
 export 'models/about_you.dart';
+export 'models/coaching_prefs.dart';
 export 'models/diet_rules.dart';
 export 'models/equipment_setup.dart';
 export 'models/food_prefs.dart';
@@ -53,6 +55,7 @@ class WizardAnswers {
     this.mealTiming = const MealTiming(),
     this.dietRules = const DietRules(),
     this.rewards = const RewardPrefs(),
+    this.coaching = const CoachingPrefs(),
     this.comfortExampleIds = const {},
   });
 
@@ -88,6 +91,9 @@ class WizardAnswers {
   /// Step 10.
   final RewardPrefs rewards;
 
+  /// Step 11.
+  final CoachingPrefs coaching;
+
   /// The chosen plan length, or the one recommended for the main goal.
   PlanLength get planLength =>
       schedule.length ?? PlanLength.recommendedFor(mainGoal);
@@ -111,6 +117,7 @@ class WizardAnswers {
     MealTiming? mealTiming,
     DietRules? dietRules,
     RewardPrefs? rewards,
+    CoachingPrefs? coaching,
     Set<String>? comfortExampleIds,
   }) {
     return WizardAnswers(
@@ -125,6 +132,7 @@ class WizardAnswers {
       mealTiming: mealTiming ?? this.mealTiming,
       dietRules: dietRules ?? this.dietRules,
       rewards: rewards ?? this.rewards,
+      coaching: coaching ?? this.coaching,
       comfortExampleIds: comfortExampleIds ?? this.comfortExampleIds,
     );
   }
