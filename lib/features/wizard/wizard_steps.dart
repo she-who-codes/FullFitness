@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 
+import '../review/review_checks.dart';
 import '../safety/safety_profile.dart';
 import 'steps/about_you_basics_page.dart';
 import 'steps/about_you_body_page.dart';
@@ -22,9 +23,9 @@ import 'steps/health_more_page.dart';
 import 'steps/health_screening_page.dart';
 import 'steps/kitchen_comfort_step.dart';
 import 'steps/kitchen_limits_page.dart';
-import 'steps/placeholder_step.dart';
 import 'steps/plan_length_page.dart';
 import 'steps/reminders_page.dart';
+import 'steps/review_page.dart';
 import 'steps/reward_setup_page.dart';
 import 'steps/training_setup_page.dart';
 import 'steps/training_style_page.dart';
@@ -52,11 +53,6 @@ class WizardPageDef {
 }
 
 const totalSteps = 12;
-
-WizardPageDef _placeholder(int step, String section) => WizardPageDef(
-      step: step,
-      builder: (_) => PlaceholderStep(section: section, docStep: step),
-    );
 
 /// Every page, in order (design doc, Overview).
 final wizardPages = <WizardPageDef>[
@@ -114,5 +110,9 @@ final wizardPages = <WizardPageDef>[
   WizardPageDef(step: 11, builder: (_) => const CoachPage()),
   WizardPageDef(step: 11, builder: (_) => const CheckInsPage()),
   WizardPageDef(step: 11, builder: (_) => const RemindersPage()),
-  _placeholder(12, 'Review'),
+  WizardPageDef(
+    step: 12,
+    builder: (_) => const ReviewPage(),
+    canContinue: canGenerate,
+  ),
 ];

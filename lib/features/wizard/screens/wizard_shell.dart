@@ -25,9 +25,13 @@ class WizardShell extends ConsumerWidget {
       }
     }
 
+    final toReview = state.returningToReview && !state.isLast;
+
     void forward() {
       if (state.isLast) {
         context.go('/home');
+      } else if (toReview) {
+        controller.backToReview();
       } else {
         controller.next();
       }
@@ -90,7 +94,11 @@ class WizardShell extends ConsumerWidget {
                         flex: 2,
                         child: FilledButton(
                           onPressed: canContinue ? forward : null,
-                          child: Text(state.isLast ? 'Generate my plan' : 'Continue'),
+                          child: Text(
+                            state.isLast
+                                ? 'Generate my plan'
+                                : (toReview ? 'Back to review' : 'Continue'),
+                          ),
                         ),
                       ),
                     ],

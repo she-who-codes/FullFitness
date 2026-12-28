@@ -71,10 +71,11 @@ lib/
       wizard_controller.dart
       models/               answer models: AboutYou, HealthSafety, PlanSchedule, EquipmentSetup, WorkoutPrefs, FoodPrefs, MealTiming, DietRules, RewardPrefs, CoachingPrefs
       wizard_steps.dart     page order; a step can span several pages
-                            built: About you (1), Health & safety (2), Goals (3), Plan & schedule (4), Equipment (5), Workout preferences (6), Food (7), Fasting & meal times (8), Diet rules (9), Rewards (10), Motivation & check-ins (11)
+                            all 12 steps built; Goals has 3.1 only so far
       screens/              Welcome, wizard shell (progress, Back/Continue gating)
       steps/                one widget per page
       widgets/              ChoiceCard, StepHeader, Question, NoticeCard, chips, NumberField
+    review/                 Step 12 conflict checks and summary cards
     safety/                 SafetyProfile: age gates, clearance, Gentle mode, deficit/fasting rules
     meals/                  Meal model, comfort levels, filtering, loader
     home/                   placeholder "Today" screen
@@ -90,6 +91,7 @@ firestore.rules             per-user access rules
 
 ## Next up
 
-- Build the remaining wizard steps from the design doc, reading `SafetyProfile` for what each step may offer.
+- Quick start path (design doc Overview: 5 questions plus the full Step 2).
+- The rest of Step 3 (3.2–3.7: second goals, target, pace, food habits, your "why").
 - Save wizard answers to Firestore under `/users/{uid}`.
 - Plan generator: daily workouts and meals from the answers.

@@ -9,10 +9,18 @@ final clockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
 
 @immutable
 class WizardState {
-  const WizardState({this.pageIndex = 0, this.answers = const WizardAnswers()});
+  const WizardState({
+    this.pageIndex = 0,
+    this.answers = const WizardAnswers(),
+    this.returningToReview = false,
+  });
 
   final int pageIndex;
   final WizardAnswers answers;
+
+  /// Set when the person tapped Edit on the Review page; Continue then
+  /// takes them straight back to Review.
+  final bool returningToReview;
 
   WizardPageDef get page => wizardPages[pageIndex];
   bool get isFirst => pageIndex == 0;
@@ -22,9 +30,11 @@ class WizardState {
   bool canContinue(DateTime today) =>
       page.canContinue?.call(answers, today) ?? true;
 
-  WizardState copyWith({int? pageIndex, WizardAnswers? answers}) => WizardState(
+  WizardState copyWith({int? pageIndex, WizardAnswers? answers, bool? returningToReview}) =>
+      WizardState(
         pageIndex: pageIndex ?? this.pageIndex,
         answers: answers ?? this.answers,
+        returningToReview: returningToReview ?? this.returningToReview,
       );
 }
 
@@ -42,6 +52,16 @@ class WizardController extends Notifier<WizardState> {
 
   void back() {
     if (!state.isFirst) state = state.copyWith(pageIndex: state.pageIndex - 1);
+  }
+
+  /// From Review: open the first page of [step], then come back.
+  void editStep(int step) {
+    final index = wizardPages.indexWhere((p) => p.step == step);
+    if (index >= 0) state = state.copyWith(pageIndex: index, returningToReview: true);
+  }
+
+  void backToReview() {
+    state = state.copyWith(pageIndex: wizardPages.length - 1, returningToReview: false);
   }
 
   void update(WizardAnswers Function(WizardAnswers current) change) {
